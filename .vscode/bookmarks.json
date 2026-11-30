@@ -39,8 +39,18 @@
 			"path": "cascara-schema-lib/src/main/java/io/github/qishr/cascara/schema/util/SchemaResolverImpl.java",
 			"bookmarks": [
 				{
-					"line": 216,
+					"line": 119,
+					"column": 28,
+					"label": ""
+				},
+				{
+					"line": 224,
 					"column": 70,
+					"label": ""
+				},
+				{
+					"line": 275,
+					"column": 30,
 					"label": ""
 				}
 			]
@@ -66,6 +76,16 @@
 				{
 					"line": 115,
 					"column": 9,
+					"label": ""
+				}
+			]
+		},
+		{
+			"path": "cascara-schema-lib/src/main/java/io/github/qishr/cascara/schema/util/SchemaGenerator.java",
+			"bookmarks": [
+				{
+					"line": 398,
+					"column": 46,
 					"label": ""
 				}
 			]

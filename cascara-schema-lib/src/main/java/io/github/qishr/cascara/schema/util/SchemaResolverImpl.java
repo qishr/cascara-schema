@@ -50,6 +50,7 @@ import java.util.Set;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.annotation.SchemaDefinition;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.annotation.SingletonInitializer;
 import io.github.qishr.cascara.common.content.ResourceContent;
 import io.github.qishr.cascara.common.content.type.ContentTypeRegistry;
@@ -119,7 +120,7 @@ public class SchemaResolverImpl implements SchemaResolver {
         if (!initializing) {
             Class<?> definingClass = getDefiningClass(uri);
             if (definingClass != null) {
-                return getSchemaForClass(definingClass);
+                return getSchemaForClass(definingClass, null, false);
             }
 
             ResourceContent content = null;
@@ -136,20 +137,18 @@ public class SchemaResolverImpl implements SchemaResolver {
                 }
             }
         }
-        // else {
-            try {
-                ResourceContent content = contentLoaderService.getContent(uri);
+        try {
+            ResourceContent content = contentLoaderService.getContent(uri);
 
-                AstNode doc = parseContent(content);
-                SchemaCompiler compiler = new SchemaCompiler(this);
-                return compiler.compile(doc, uri);
+            AstNode doc = parseContent(content);
+            SchemaCompiler compiler = new SchemaCompiler(this);
+            return compiler.compile(doc, uri);
 
-            } catch (LocalizableIOException e) {
-                throw new SchemaException(e);
-            } catch (Exception e) {
-                throw new SchemaException(e, SchemaMessage.RESOLUTION_FAILED_REASON, uri, e.getMessage());
-            }
-        // }
+        } catch (LocalizableIOException e) {
+            throw new SchemaException(e);
+        } catch (Exception e) {
+            throw new SchemaException(e, SchemaMessage.RESOLUTION_FAILED_REASON, uri, e.getMessage());
+        }
     }
 
     public SchemaNode resolve(String ref, SchemaNode relativeTo) throws SchemaException {
@@ -164,11 +163,21 @@ public class SchemaResolverImpl implements SchemaResolver {
     }
 
     public Schema getSchemaForClass(Class<?> clazz) {
-        return getSchemaForClass(clazz, null);
+        return getSchemaForClass(clazz, null, true);
     }
 
     public Schema getSchemaForClass(Class<?> clazz, List<TypeAnalyzer> typeAnalyzers) {
+        return getSchemaForClass(clazz, typeAnalyzers, false);
+    }
+
+    public Schema getSchemaForClass(Class<?> clazz, List<TypeAnalyzer> typeAnalyzers, boolean retrieveExternalSchema) {
         URI uri = getSchemaUriOfClass(clazz);
+
+        // Handle external schemas from the web
+        if (retrieveExternalSchema && uri != null && UriScheme.of(uri) != UriScheme.CASCARA) {
+            return getSchema(uri);
+        }
+
         Schema schema = schemaDocCache.get(uri);
         if (schema == null) {
             // This calls the compiler which adds the compiled schema to the cache
@@ -267,14 +276,17 @@ public class SchemaResolverImpl implements SchemaResolver {
     @Nullable
     private String getDeclaredSchemaUri(Class<?> clazz) {
         try {
-            // TODO: Use @SchemaUri to determine which field to use
-            Field f = clazz.getField("SCHEMA");
-            if (f != null) {
-                if (f.get(null) instanceof String declaredSchemaUri) {
-                    return declaredSchemaUri;
+            // TODO: Tidy this up
+            for (Field field : clazz.getFields()) {
+                SchemaID schemaId = field.getAnnotation(SchemaID.class);
+                if (schemaId != null) {
+                    field.setAccessible(true);
+                    if (field.get(null) instanceof String s) {
+                        return s;
+                    }
                 }
             }
-        } catch (NoClassDefFoundError | NoSuchFieldException | SecurityException | IllegalArgumentException | IllegalAccessException e) {
+        } catch (NoClassDefFoundError | SecurityException | IllegalArgumentException | IllegalAccessException e) {
         }
         return null;
     }

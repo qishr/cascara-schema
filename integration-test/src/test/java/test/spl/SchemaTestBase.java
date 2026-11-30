@@ -41,7 +41,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.logging.log4j.Log4jLogger;
 import io.github.qishr.cascara.common.annotation.SchemaDefinition;
 import io.github.qishr.cascara.common.annotation.SchemaProperty;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
@@ -58,7 +57,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
 public class SchemaTestBase extends VfsTestBase {
-    // private static final Reporter REPORTER = Reporter.forClass(SchemaTestBase.class);
 
     @SchemaDefinition
     public static class TestClass {

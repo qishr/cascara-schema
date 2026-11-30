@@ -133,7 +133,10 @@ public class SchemaValidator {
         } else if (data instanceof SequenceAstNode<? extends AstNode> seq && schema instanceof ArraySchemaNode arr) {
             int i = 0;
             for (AstNode element : seq) {
-                valid &= validate(element, arr.getItemSchema(), path + "[" + i + "]");
+                SchemaNode itemSchema = arr.getItemSchema();
+                if (itemSchema != null) {
+                    valid &= validate(element, itemSchema, path + "[" + i + "]");
+                }
                 i++;
             }
         }

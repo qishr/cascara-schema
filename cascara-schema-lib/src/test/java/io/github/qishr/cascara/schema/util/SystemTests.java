@@ -45,9 +45,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
+import io.github.qishr.cascara.common.semver.SemVer;
 import io.github.qishr.cascara.lang.json.ast.JsonNode;
 import io.github.qishr.cascara.lang.json.processor.JsonAstParser;
 import io.github.qishr.cascara.common.type.PrimitiveType;
+import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.schema.structure.ObjectSchemaNode;
 import io.github.qishr.cascara.schema.structure.SchemaNode;
 
@@ -58,6 +60,13 @@ public class SystemTests extends SchemaTestBase {
     protected void setUp() {
         super.setUp();
         compiler = new SchemaCompiler(resolver);
+    }
+
+    @Test
+    void test_cascaraCommonVersion() {
+        SemVer minExpectedVersion = new SemVer("1.1.20");
+        SemVer commonVersion = Cascara.get().getCommonVersion();
+        assertTrue(commonVersion.isGreaterThanOrEqualTo(minExpectedVersion));
     }
 
     @Test

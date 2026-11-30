@@ -204,7 +204,7 @@ public class SchematicObject extends TrackableObject {
                 // I don't think we need to now - it should be handle by
                 // TrackableProperty. This needs tested.
 
-                // TrackableArray prop = new TrackableArray();
+                // TrackableList prop = new TrackableList();
                 // map.put(key, prop);
 
                 // prop.addListener((ListChangeListener.Change c) -> {

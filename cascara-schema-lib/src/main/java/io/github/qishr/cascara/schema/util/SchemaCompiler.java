@@ -558,17 +558,17 @@ public class SchemaCompiler {
         if (max != -1) schemaNode.addRule(new MaxValueRule(max));
 
         // MinItemsRule / MaxItemsRule
-        int minItems = astNode.getInteger(SchemaKeyword.MIN_ITEMS.asString(), -1);
+        int minItems = astNode.getInt(SchemaKeyword.MIN_ITEMS.asString(), -1);
         if (minItems != -1) schemaNode.addRule(new MinItemsRule(minItems));
 
-        int maxItems = astNode.getInteger(SchemaKeyword.MAX_ITEMS.asString(), -1);
+        int maxItems = astNode.getInt(SchemaKeyword.MAX_ITEMS.asString(), -1);
         if (maxItems != -1) schemaNode.addRule(new MaxItemsRule(maxItems));
 
         // MinLengthRule / MaxLengthRule
-        int minLength = astNode.getInteger(SchemaKeyword.MIN_LENGTH.asString(), -1);
+        int minLength = astNode.getInt(SchemaKeyword.MIN_LENGTH.asString(), -1);
         if (minLength != -1) schemaNode.addRule(new MinLengthRule(minLength));
 
-        int maxLength = astNode.getInteger(SchemaKeyword.MAX_LENGTH.asString(), -1);
+        int maxLength = astNode.getInt(SchemaKeyword.MAX_LENGTH.asString(), -1);
         if (maxLength != -1) schemaNode.addRule(new MaxLengthRule(maxLength));
 
         // RequiredRule (usually handled at the object level in JSON schema)
