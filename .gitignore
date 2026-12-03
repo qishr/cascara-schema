@@ -40,3 +40,4 @@ replay_pid*
 *.tmp
 
 /SchemaDrivenObject.java
+.vscode/bookmarks.json

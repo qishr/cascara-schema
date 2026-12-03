@@ -37,6 +37,7 @@ module cascara.schema {
     requires transitive cascara.common;
     requires transitive cascara.common.io;
     requires cascara.lang.json;
+    requires cascara.common.annotation;
 
     exports io.github.qishr.cascara.schema.diagnostic;
     exports io.github.qishr.cascara.schema.structure;

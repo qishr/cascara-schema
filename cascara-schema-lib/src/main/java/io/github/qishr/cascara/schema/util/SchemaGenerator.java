@@ -49,6 +49,7 @@ import java.util.Set;
 
 import io.github.qishr.cascara.common.annotation.DataIgnore;
 import io.github.qishr.cascara.common.annotation.SchemaDefinition;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.annotation.SchemaProperty;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
@@ -252,11 +253,12 @@ public final class SchemaGenerator {
         if (template == null) {
             template = instantiate(clazz);
         }
+        boolean isSchemaDefinition = clazz.isAnnotationPresent(SchemaDefinition.class);
         for (Field field : getAllFields(clazz)) {
             if (isStaticSchemaField(field)) {
                 continue;
             }
-            if (shouldInclude(field)) {
+            if (shouldInclude(field, isSchemaDefinition)) {
                 properties.put(ReflectionUtils.getEffectiveName(field), createFieldNode(field, template));
             }
         }
@@ -476,8 +478,10 @@ public final class SchemaGenerator {
             def.put(SchemaKeyword.PROPERTIES.asString(), properties);
 
             Object template = instantiate(clazz);
+
+            boolean isSchemaDefinition = clazz.isAnnotationPresent(SchemaDefinition.class);
             for (Field field : getAllFields(clazz)) {
-                if (shouldInclude(field)) {
+                if (shouldInclude(field, isSchemaDefinition)) {
                     properties.put(ReflectionUtils.getEffectiveName(field), createFieldNode(field, template));
                 }
             }
@@ -575,11 +579,21 @@ public final class SchemaGenerator {
         return new GenericAstScalar(value);
     }
 
-    private static boolean shouldInclude(Field field) {
-        if (field.isAnnotationPresent(DataIgnore.class)) return false;
+    private static boolean shouldInclude(Field field, boolean isSchemaDefinition) {
+        // If the class is annotated with @SchemaDefinition, include only fields
+        // that are annotated with @SchemaProperty
+        if (isSchemaDefinition) {
+            if (field.isAnnotationPresent(SchemaProperty.class)) {
+                return true;
+            } else {
+                return false;
+            }
+        }
 
-        // Include any field that doesn't have @DataIgnore and isn't
-        // static or transient. Also include static SCHEMA field for the schema URI.
+        // Otherwise include any field that doesn't have @DataIgnore and isn't
+        // static or transient.
+
+        if (field.isAnnotationPresent(DataIgnore.class)) return false;
 
         int fieldModifiers = field.getModifiers();
 
@@ -589,18 +603,19 @@ public final class SchemaGenerator {
             return false;
         }
 
-        // if (isStaticSchemaField(field)) {
-        //     return true;
-        // }
-
         if (Modifier.isStatic(fieldModifiers)) {
             return false;
         }
+
+        // The schema URI is obtained via getSchemaId() which doesn't call this
+        // method, so we can ignore that field here.
+
         return true;
     }
 
     private static boolean isStaticSchemaField(Field field) {
-        return Modifier.isStatic(field.getModifiers()) && field.getName().equals("SCHEMA");
+        return Modifier.isStatic(field.getModifiers()) &&
+            field.isAnnotationPresent(SchemaID.class);
     }
 
     private String getSchemaId(Class<?> clazz) {
@@ -660,7 +675,9 @@ public final class SchemaGenerator {
         }
 
         throw new IllegalStateException(
-            "List field " + field.getName() + " must declare a concrete generic type"
+            "List field " + field.getName() +
+            " in " + field.getDeclaringClass().getName() +
+            " must declare a concrete generic type"
         );
     }
 
