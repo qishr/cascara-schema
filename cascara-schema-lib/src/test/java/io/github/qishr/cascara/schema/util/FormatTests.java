@@ -52,7 +52,7 @@ import io.github.qishr.cascara.lang.json.processor.JsonAstParser;
 import io.github.qishr.cascara.common.annotation.SchemaDefinition;
 import io.github.qishr.cascara.common.annotation.SchemaProperty;
 
-public class FormatTests {
+public class FormatTests extends SchemaTestBase {
     @SchemaDefinition
     public static class TestClass {
         @SchemaProperty

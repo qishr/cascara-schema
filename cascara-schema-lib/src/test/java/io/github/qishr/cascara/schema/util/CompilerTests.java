@@ -40,7 +40,6 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.lang.json.ast.JsonNode;
 import io.github.qishr.cascara.lang.json.processor.JsonAstParser;

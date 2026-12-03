@@ -43,7 +43,7 @@ import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.lang.json.ast.JsonNode;
 import io.github.qishr.cascara.lang.json.processor.JsonAstParser;
 
-class SingleFileTest {
+class SingleFileTest extends SchemaTestBase {
     // @Disabled
     @Test
     void testSingleFile() throws IOException {

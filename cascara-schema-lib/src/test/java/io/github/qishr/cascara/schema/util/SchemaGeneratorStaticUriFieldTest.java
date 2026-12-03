@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.lang.generic.GenericAstMapEntry;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
 
-public class SchemaGeneratorStaticUriFieldTest {
+public class SchemaGeneratorStaticUriFieldTest extends SchemaTestBase {
     public static class SchemaFieldTestClass {
+        @SchemaID
         public static final String SCHEMA = "cascara://core/schema-service/draft/cascara.common/schema-field-test/0.1.0";
     }
 
